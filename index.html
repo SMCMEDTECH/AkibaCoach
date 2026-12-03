@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <title>AkibaCoach — Personal Finance & Smart Budgeting (Offline)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --indigo: #4f46e5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
+    html.dark {
+      --bg: #020617;
+      --card: #0f172a;
+      --card-muted: #1e293b;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.12);
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; width: 100%; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--emerald); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    select, input, button { font-family: inherit; }
+    .input, select.input {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; width: 100%;
+    }
+    .input-sm { width: auto; padding: 6px 10px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-danger { color: var(--rose); border-color: var(--rose); }
+    .badge-offline {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+
+    /* Nav Tabs */
+    nav.tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; }
+    .nav-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-tab:hover { background: var(--card-muted); color: var(--text); }
+    .nav-tab.active { background: var(--emerald); color: #fff; }
+
+    /* Layout & Cards */
+    main { flex: 1; padding: 16px; }
+    .space-y > * + * { margin-top: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .welcome-card {
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin: 0; }
+    .kpi-val { font-size: 19px; font-weight: 700; margin: 4px 0 0 0; }
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-indigo { color: var(--indigo); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--muted); }
+    .section-title { font-size: 14px; font-weight: 700; margin: 0 0 10px 0; }
+    .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Insights */
+    .insight { border-radius: 8px; padding: 10px 12px; font-size: 12px; border: 1px solid var(--border); background: var(--card-muted); }
+    .insight.good { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .insight.warn { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.35); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--card-muted); font-size: 11px; }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: var(--card-muted); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--indigo); border-radius: 999px; }
+
+    /* Toast */
+    #toast-container { position: fixed; bottom: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+    .toast { padding: 10px 14px; border-radius: 8px; font-size: 12px; color: #fff; background: #1e293b; box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+    .toast.success { background: #059669; }
+    .toast.error { background: #e11d48; }
+
+    /* Glassmorphic Lock Screen */
+    #lock-screen {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.35), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(79, 70, 229, 0.35), transparent 45%),
+        linear-gradient(135deg, #020617 0%, #0f172a 100%);
+    }
+    .glass-card {
+      width: 100%; max-width: 390px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 22px;
+      padding: 24px 20px;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .glass-tabs {
+      display: flex; gap: 6px; padding: 4px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); margin: 14px 0 16px 0;
+    }
+    .glass-tab {
+      flex: 1; border: none; background: transparent; color: #cbd5e1;
+      padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .glass-tab.active { background: rgba(16, 185, 129, 0.85); color: #fff; }
+    .pin-dots { display: flex; justify-content: center; gap: 10px; margin: 12px 0 16px 0; }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); transition: background 0.15s; }
+    .pin-dot.filled { background: #34d399; border-color: #34d399; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 240px; margin: 0 auto; }
+    .key-btn {
+      height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.09); color: #fff; font-size: 17px; font-weight: 600;
+      cursor: pointer; transition: background 0.12s;
+    }
+    .key-btn:hover { background: rgba(255,255,255,0.20); }
+    .pattern-board {
+      position: relative; width: 220px; height: 220px; margin: 8px auto 12px auto;
+      touch-action: none; user-select: none;
+    }
+    .pattern-grid {
+      position: relative; z-index: 2; width: 100%; height: 100%;
+      display: grid; grid-template-columns: repeat(3, 1fr); place-items: center;
+    }
+    .p-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.08);
+      transition: transform 0.12s, background 0.12s;
+    }
+    .p-dot.active { background: #34d399; border-color: #a7f3d0; transform: scale(1.25); }
+    .glass-btn {
+      width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(16, 185, 129, 0.85); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .glass-btn-ghost {
+      background: transparent; border: none; color: #cbd5e1; font-size: 12px; cursor: pointer; margin-top: 10px; text-decoration: underline;
+    }
+
+    /* In-page Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 420px;
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+  <!-- Glassmorphic Lock / Login Screen -->
+  <div id="lock-screen" class="hidden">
+    <div class="glass-card">
+      <div class="logo" style="margin:0 auto 10px auto; width:46px; height:46px; font-size:16px;">UG</div>
+      <h2 id="lock-title" style="margin:0; font-size:18px; font-weight:700;">Unlock AkibaCoach</h2>
+      <p id="lock-subtitle" style="margin:4px 0 0 0; font-size:12px; color:#cbd5e1;">Verify with your PIN, Pattern, or Fingerprint</p>
+
+      <div class="glass-tabs">
+        <button id="ltab-pin" class="glass-tab active">PIN</button>
+        <button id="ltab-pattern" class="glass-tab">Pattern</button>
+        <button id="ltab-bio" class="glass-tab">Fingerprint</button>
+      </div>
+
+      <div id="lock-error" class="hidden" style="color:#fda4af; font-size:12px; margin-bottom:8px;"></div>
+
+      <!-- PIN Panel -->
+      <div id="lpanel-pin">
+        <div class="pin-dots" id="pin-dots">
+          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        </div>
+        <div class="keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn" id="pin-clear" style="font-size:12px;">Clear</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn" id="pin-back" style="font-size:12px;">Back</button>
+        </div>
+      </div>
+
+      <!-- Pattern Panel -->
+      <div id="lpanel-pattern" class="hidden">
+        <div class="pattern-board" id="pattern-board">
+          <svg id="pattern-svg" viewBox="0 0 220 220" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></svg>
+          <div class="pattern-grid">
+            <div class="p-dot" data-idx="0"></div><div class="p-dot" data-idx="1"></div><div class="p-dot" data-idx="2"></div>
+            <div class="p-dot" data-idx="3"></div><div class="p-dot" data-idx="4"></div><div class="p-dot" data-idx="5"></div>
+            <div class="p-dot" data-idx="6"></div><div class="p-dot" data-idx="7"></div><div class="p-dot" data-idx="8"></div>
+          </div>
+        </div>
+        <p style="font-size:11px; color:#cbd5e1; margin:0;">Draw your pattern across at least 4 dots</p>
+      </div>
+
+      <!-- Fingerprint / Biometric Panel -->
+      <div id="lpanel-bio" class="hidden" style="padding:16px 0;">
+        <div style="width:68px; height:68px; margin:0 auto 14px auto; border-radius:50%; background:rgba(16,185,129,0.2); border:1px solid rgba(52,211,153,0.5); display:flex; align-items:center; justify-content:center;">
+          <svg width="34" height="34" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+        </div>
+        <button id="bio-unlock-btn" class="glass-btn">Verify with Phone Fingerprint / Lock</button>
+        <p id="bio-note" style="font-size:11px; color:#cbd5e1; margin-top:10px;">Uses your device screen lock or fingerprint when running on HTTPS or as an installed APK.</p>
+      </div>
+
+      <button id="lock-cancel-btn" class="glass-btn-ghost hidden">Cancel Setup</button>
+    </div>
+  </div>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo">UG</div>
+          <div>
+            <h1>AkibaCoach</h1>
+            <p>Know your money • Control spending • Grow your future</p>
+          </div>
+        </div>
+        <div class="controls">
+          <select id="space-filter" class="input input-sm">
+            <option value="all">All Spaces (Consolidated)</option>
+            <option value="Personal">Personal</option>
+            <option value="Household">Household</option>
+            <option value="Business">Business</option>
+            <option value="Side Hustle">Side Hustle</option>
+          </select>
+          <span class="badge-offline"><span class="dot"></span>100% Offline Ready</span>
+          <button id="lock-app-btn" class="btn">Lock</button>
+          <button id="theme-toggle" class="btn">Dark Mode</button>
+          <button id="open-quick-add" class="btn btn-primary">+ Record Money</button>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button data-tab="dashboard" class="nav-tab active">Dashboard</button>
+        <button data-tab="transactions" class="nav-tab">Income & Expenses</button>
+        <button data-tab="simulator" class="nav-tab">Budget Strategies & Simulator</button>
+        <button data-tab="savings" class="nav-tab">Savings, Kibiina & SACCO</button>
+        <button data-tab="debts" class="nav-tab">Debts & Loans</button>
+        <button data-tab="backup" class="nav-tab">Offline Backup</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Delete Transaction Confirmation Modal -->
+  <div id="delete-tx-modal" class="modal-backdrop hidden">
+    <div class="modal-box space-y">
+      <h3 class="section-title" style="margin:0;">Delete Transaction</h3>
+      <p id="delete-tx-msg" style="margin:8px 0 0 0; font-size:13px; color:var(--muted);">Are you sure you want to delete this entry?</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button id="cancel-del-tx-btn" class="btn">Cancel</button>
+        <button id="confirm-del-tx-btn" class="btn btn-danger" style="background:var(--rose); color:#fff;">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Goal Modal -->
+  <div id="edit-goal-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 class="section-title">Edit Savings / Kibiina / SACCO Goal</h3>
+      <form id="edit-goal-form" class="space-y" style="font-size:12px;">
+        <input id="edit-goal-id" type="hidden" />
+        <div><label class="field-label">Goal Name</label><input id="edit-goal-name" type="text" required class="input" /></div>
+        <div>
+          <label class="field-label">Type</label>
+          <select id="edit-goal-type" class="input">
+            <option value="Emergency Fund">Emergency Fund</option>
+            <option value="Kibiina">Kibiina Group</option>
+            <option value="SACCO">SACCO Shares / Savings</option>
+            <option value="Short-Term Goal">Short-Term Goal</option>
+            <option value="Long-Term Goal">Long-Term Goal</option>
+          </select>
+        </div>
+        <div><label class="field-label">Target Amount (UGX)</label><input id="edit-goal-target" type="number" min="1" required class="input" /></div>
+        <div><label class="field-label">Saved So Far (UGX)</label><input id="edit-goal-saved" type="number" min="0" required class="input" /></div>
+        <div><label class="field-label">Monthly Contribution (UGX)</label><input id="edit-goal-monthly" type="number" min="0" class="input" /></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px;">
+          <button type="button" id="cancel-edit-goal-btn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <main class="container space-y">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y">
+      <div id="empty-welcome" class="welcome-card">
+        <div>
+          <strong style="font-size:13px;">Welcome to your Personal Finance Coach</strong>
+          <p style="margin:4px 0 0 0; font-size:12px; color:var(--muted);">No transactions recorded yet. Add your first Mobile Money, Cash, or Bank entry—or load sample Ugandan data to explore.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="load-sample-btn" class="btn">Load Sample Data</button>
+          <button id="welcome-add-btn" class="btn btn-primary">+ Add First Entry</button>
+        </div>
+      </div>
+
+      <div class="grid-kpis">
+        <div class="card"><p class="kpi-label">Total Income</p><p id="kpi-income" class="kpi-val text-emerald tabular-nums">UGX 0</p></div>
+        <div class="card"><p class="kpi-label">Total Expenses</p><p id="kpi-expenses" class="kpi-val text-rose tabular-nums">UGX 0</p></div>
+        <div class="card"><p class="kpi-label">Available Balance</p><p id="kpi-balance" class="kpi-val tabular-nums">UGX 0</p></div>
+        <div class="card"><p class="kpi-label">Savings, Kibiina & SACCO</p><p id="kpi-savings" class="kpi-val text-indigo tabular-nums">UGX 0</p></div>
+        <div class="card"><p class="kpi-label">Outstanding Debts</p><p id="kpi-debt" class="kpi-val text-amber tabular-nums">UGX 0</p></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 class="section-title" style="margin:0;">Smart Financial Coach</h3>
+          <span style="font-size:11px; color:var(--muted);">Based strictly on your recorded numbers</span>
+        </div>
+        <div id="coach-insights" class="grid-2"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">Spending by Category</h3>
+          <div id="svg-categories-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Income vs Expenses by Space</h3>
+          <div id="svg-spaces-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INCOME & EXPENSES -->
+    <section id="tab-transactions" class="tab-panel hidden space-y">
+      <div class="card">
+        <h2 class="section-title">Record Income or Expense</h2>
+        <form id="tx-form" class="grid-form">
+          <div>
+            <label class="field-label">Type</label>
+            <select id="tx-type" class="input">
+              <option value="expense">Expense (Money Out)</option>
+              <option value="income">Income (Money In)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Financial Space</label>
+            <select id="tx-space" class="input">
+              <option value="Personal">Personal</option>
+              <option value="Household">Household</option>
+              <option value="Business">Business</option>
+              <option value="Side Hustle">Side Hustle</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Amount (UGX)</label>
+            <input id="tx-amount" type="number" min="1" required placeholder="e.g. 25000" class="input" />
+          </div>
+          <div>
+            <label class="field-label">Payment Channel</label>
+            <select id="tx-channel" class="input">
+              <option value="Mobile Money (MTN/Airtel)">Mobile Money (MTN/Airtel)</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Account">Bank Account</option>
+              <option value="SACCO / Kibiina">SACCO / Kibiina</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Category</label>
+            <select id="tx-category" class="input"></select>
+          </div>
+          <div>
+            <label class="field-label">Custom Category (optional)</label>
+            <input id="tx-custom-cat" type="text" placeholder="Type your own category" class="input" />
+          </div>
+          <div>
+            <label class="field-label">Date</label>
+            <input id="tx-date" type="date" required class="input" />
+          </div>
+          <div>
+            <label class="field-label">Note</label>
+            <input id="tx-note" type="text" placeholder="e.g. Market groceries, boda, salary" class="input" />
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Save Transaction</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 class="section-title" style="margin:0;">Transaction History</h3>
+          <div style="display:flex; gap:8px;">
+            <input id="tx-search" type="text" placeholder="Search notes or category…" class="input input-sm" />
+            <button id="export-csv-btn" class="btn">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Space</th><th>Category</th><th>Channel</th><th>Note</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Action</th></tr>
+            </thead>
+            <tbody id="tx-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUDGETING STRATEGIES & SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel hidden space-y">
+      <div class="card space-y">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px;">
+          <div>
+            <h2 class="section-title" style="margin-bottom:4px;">Budgeting Strategy Comparison & Simulator</h2>
+            <p style="margin:0; font-size:12px; color:var(--muted);">Test how different budgeting rules divide your income and how much you accumulate over 6 and 12 months.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+            <div>
+              <label class="field-label">Monthly / Period Income (UGX)</label>
+              <input id="sim-income" type="number" min="0" step="50000" value="1000000" class="input input-sm tabular-nums" style="width:170px; font-weight:700;" />
+            </div>
+            <button id="use-actual-income-btn" class="btn">Use My Recorded Income</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--card-muted);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+            <strong>Custom Strategy Split</strong>
+            <span id="custom-total-badge" class="text-emerald" style="font-weight:700;">Total: 100%</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="field-label" style="display:flex; justify-content:space-between;"><span>Needs / Essentials</span><span id="lbl-needs">55%</span></label>
+              <input id="rng-needs" type="range" min="10" max="90" value="55" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" style="display:flex; justify-content:space-between;"><span>Wants / Lifestyle</span><span id="lbl-wants">20%</span></label>
+              <input id="rng-wants" type="range" min="0" max="60" value="20" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" style="display:flex; justify-content:space-between;"><span>Savings / Kibiina / Debt</span><span id="lbl-savings">25%</span></label>
+              <input id="rng-savings" type="range" min="0" max="70" value="25" style="width:100%;" />
+            </div>
+          </div>
+        </div>
+
+        <div id="strategy-cards" class="grid-3"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom:4px;">12-Month Savings Accumulation Projection</h3>
+        <p style="margin:0 0 12px 0; font-size:12px; color:var(--muted);">Projected cumulative savings if you follow each strategy consistently on your simulated income.</p>
+        <div id="svg-projection-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SAVINGS, KIBIINA & SACCO -->
+    <section id="tab-savings" class="tab-panel hidden space-y">
+      <div class="card">
+        <h2 class="section-title">Create a Savings, Kibiina, or SACCO Goal</h2>
+        <form id="goal-form" class="grid-form">
+          <div><label class="field-label">Goal Name</label><input id="goal-name" type="text" required placeholder="e.g. Emergency Fund, Kibiina" class="input" /></div>
+          <div>
+            <label class="field-label">Type</label>
+            <select id="goal-type" class="input">
+              <option value="Emergency Fund">Emergency Fund</option>
+              <option value="Kibiina">Kibiina Group</option>
+              <option value="SACCO">SACCO Shares / Savings</option>
+              <option value="Short-Term Goal">Short-Term Goal</option>
+              <option value="Long-Term Goal">Long-Term Goal</option>
+            </select>
+          </div>
+          <div><label class="field-label">Target Amount (UGX)</label><input id="goal-target" type="number" min="1" required placeholder="e.g. 2000000" class="input" /></div>
+          <div><label class="field-label">Saved So Far (UGX)</label><input id="goal-saved" type="number" min="0" value="0" class="input" /></div>
+          <div><label class="field-label">Monthly Contribution (UGX)</label><input id="goal-monthly" type="number" min="0" placeholder="e.g. 150000" class="input" /></div>
+          <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-indigo">Add Savings Goal</button>
+          </div>
+        </form>
+      </div>
+      <div id="goals-grid" class="grid-3"></div>
+    </section>
+
+    <!-- TAB 5: DEBTS & LOANS -->
+    <section id="tab-debts" class="tab-panel hidden space-y">
+      <div class="card">
+        <h2 class="section-title">Record a Loan, Debt, or Money Owed to You</h2>
+        <form id="debt-form" class="grid-form">
+          <div>
+            <label class="field-label">Direction</label>
+            <select id="debt-direction" class="input">
+              <option value="owe">I Owe (Loan / Borrowed)</option>
+              <option value="owed">Owed to Me</option>
+            </select>
+          </div>
+          <div><label class="field-label">Person / Lender</label><input id="debt-party" type="text" required placeholder="e.g. SACCO, Friend" class="input" /></div>
+          <div><label class="field-label">Balance (UGX)</label><input id="debt-balance" type="number" min="1" required placeholder="e.g. 500000" class="input" /></div>
+          <div><label class="field-label">Interest Rate (%)</label><input id="debt-rate" type="number" min="0" step="0.1" value="0" class="input" /></div>
+          <div><label class="field-label">Monthly Instalment (UGX)</label><input id="debt-instalment" type="number" min="0" value="0" class="input" /></div>
+          <div><label class="field-label">Due Date</label><input id="debt-due" type="date" class="input" /></div>
+          <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-amber">Save Debt Record</button>
+          </div>
+        </form>
+      </div>
+      <div id="debts-grid" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 6: OFFLINE BACKUP -->
+    <section id="tab-backup" class="tab-panel hidden space-y">
+            <div class="card space-y">
+        <div>
+          <h2 class="section-title" style="margin-bottom:4px;">App Lock & Security (PIN, Pattern & Fingerprint)</h2>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Protect your financial records with a 4-digit PIN, a swipe Pattern, or your phone's Fingerprint / Biometric lock (when installed on HTTPS or as an APK).</p>
+        </div>
+        <div id="security-status-text" class="insight">Checking lock status…</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button id="setup-pin-btn" class="btn btn-primary">Set / Change 4-Digit PIN</button>
+          <button id="setup-pattern-btn" class="btn btn-indigo">Set / Change Pattern</button>
+          <button id="setup-bio-btn" class="btn">Enable Phone Fingerprint</button>
+          <button id="disable-lock-btn" class="btn btn-danger">Remove Lock</button>
+        </div>
+      </div>
+
+      <div class="card space-y">
+        <div>
+          <h2 class="section-title" style="margin-bottom:4px;">Offline Storage & Backups</h2>
+          <p style="margin:0; font-size:12px; color:var(--muted);">This app runs 100% offline with zero internet dependencies. Download a backup file regularly so you can restore your data on any phone.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button id="backup-download-btn" class="btn btn-primary">Download Full Backup (.json)</button>
+          <label class="btn" style="display:inline-flex; align-items:center;">
+            Restore from Backup (.json)
+            <input id="backup-restore-input" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="clear-all-btn" class="btn btn-danger">Clear All Data</button>
+        </div>
+        <div id="clear-confirm-box" class="hidden insight" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <span class="text-rose" style="font-weight:600;">Are you sure? This erases all locally saved transactions, goals, and debts.</span>
+          <div style="display:flex; gap:8px;">
+            <button id="confirm-clear-no" class="btn">Cancel</button>
+            <button id="confirm-clear-yes" class="btn btn-danger" style="background:var(--rose); color:#fff;">Yes, Clear Everything</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'akibacoach_uganda_v1';
+    const INCOME_CATEGORIES = ['Salary & Allowances', 'Business Income', 'Side Hustle / Irregular', 'Mobile Money Received', 'SACCO Dividend', 'Family Support Received'];
+    const EXPENSE_CATEGORIES = ['Food & Groceries', 'Rent & Utilities', 'Transport & Boda', 'Airtime & Internet', 'Family Support', 'Education', 'Healthcare & Insurance', 'Loan Repayment', 'Kibiina / SACCO Contribution', 'Business Stock & Investment'];
+    const PALETTE = ['#059669', '#4f46e5', '#d97706', '#e11d48', '#0891b2', '#7c3aed', '#db2777', '#65a30d'];
+
+    let state = { theme: 'light', transactions: [], goals: [], debts: [] };
+
+    function fmtUGX(num) {
+      return 'UGX ' + Math.round(Number(num) || 0).toLocaleString('en-US');
+    }
+    function escapeHtml(val) {
+      return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state = {
+            theme: p.theme || 'light',
+            transactions: Array.isArray(p.transactions) ? p.transactions : [],
+            goals: Array.isArray(p.goals) ? p.goals : [],
+            debts: Array.isArray(p.debts) ? p.debts : []
+          };
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-toggle').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+    function populateCategorySelect() {
+      const type = document.getElementById('tx-type').value;
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      document.getElementById('tx-category').innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+    function getFilteredTransactions() {
+      const space = document.getElementById('space-filter').value;
+      return space === 'all' ? state.transactions : state.transactions.filter(t => t.space === space);
+    }
+    function renderAll() {
+      renderDashboard();
+      renderTransactions();
+      renderSimulator();
+      renderGoals();
+      renderDebts();
+    }
+
+    function renderDashboard() {
+      const txs = getFilteredTransactions();
+      document.getElementById('empty-welcome').classList.toggle('hidden', state.transactions.length > 0);
+      const income = txs.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expenses = txs.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const totalSaved = state.goals.reduce((a, g) => a + g.saved, 0);
+      const isAllSpaces = document.getElementById('space-filter').value === 'all';
+      const balance = income - expenses - (isAllSpaces ? totalSaved : 0);
+      const totalDebtOwed = state.debts.filter(d => d.direction === 'owe').reduce((a, d) => a + d.balance, 0);
+
+      document.getElementById('kpi-income').textContent = fmtUGX(income);
+      document.getElementById('kpi-expenses').textContent = fmtUGX(expenses);
+      document.getElementById('kpi-balance').textContent = fmtUGX(balance);
+      document.getElementById('kpi-savings').textContent = fmtUGX(totalSaved);
+      document.getElementById('kpi-debt').textContent = fmtUGX(totalDebtOwed);
+
+      const insightsEl = document.getElementById('coach-insights');
+      const insights = [];
+      if (!txs.length && !state.goals.length && !state.debts.length) {
+        insights.push({ tone: '', text: 'Record your income and daily expenses (including Mobile Money) to see personalized spending and savings insights.' });
+      } else {
+        if (income > 0) {
+          const remaining = income - expenses - (isAllSpaces ? totalSaved : 0);
+          const savePct = isAllSpaces ? Math.round((totalSaved / income) * 100) : Math.round(((income - expenses) / income) * 100);
+          insights.push({
+            tone: remaining >= 0 ? (savePct >= 20 ? 'good' : 'warn') : 'warn',
+            text: isAllSpaces
+              ? `Out of ${fmtUGX(income)} income, ${fmtUGX(totalSaved)} (${savePct}%) is in Savings/Kibiina/SACCO and ${fmtUGX(remaining)} remains available.`
+              : `Your current net cash margin in this space is ${savePct}% (${fmtUGX(remaining)} remaining out of ${fmtUGX(income)}).`
+          });
+        }
+        const catTotals = {};
+        txs.filter(t => t.type === 'expense').forEach(t => { catTotals[t.category] = (catTotals[t.category] || 0) + t.amount; });
+        const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+        if (topCat && expenses > 0) {
+          const pct = Math.round((topCat[1] / expenses) * 100);
+          insights.push({ tone: '', text: `Your biggest spending area is "${topCat[0]}" at ${fmtUGX(topCat[1])} (${pct}% of expenses).` });
+        }
+        const monthlyDebt = state.debts.filter(d => d.direction === 'owe').reduce((a, d) => a + (d.instalment || 0), 0);
+        if (monthlyDebt > 0) {
+          insights.push({ tone: 'warn', text: `Monthly loan instalments take ${fmtUGX(monthlyDebt)} from your available cashflow each month.` });
+        }
+        if (totalSaved > 0 && expenses > 0) {
+          const monthsCovered = (totalSaved / expenses).toFixed(1);
+          insights.push({ tone: 'good', text: `Your recorded savings & Kibiina/SACCO total (${fmtUGX(totalSaved)}) covers ~${monthsCovered}x your currently recorded expenses.` });
+        }
+      }
+      insightsEl.innerHTML = insights.map(i => `<div class="insight ${i.tone}">${escapeHtml(i.text)}</div>`).join('');
+
+      renderSvgCategoryChart(txs);
+      renderSvgSpaceChart();
+    }
+
+    function renderSvgCategoryChart(txs) {
+      const wrap = document.getElementById('svg-categories-wrap');
+      const catMap = {};
+      txs.filter(t => t.type === 'expense').forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.amount; });
+      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        wrap.innerHTML = '<div style="height:200px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted);">No expenses recorded yet.</div>';
+        return;
+      }
+      const total = entries.reduce((s, e) => s + e[1], 0);
+      const r = 60, cx = 80, cy = 80, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = entries.map((e, idx) => {
+        const frac = e[1] / total;
+        const dash = frac * circ;
+        const color = PALETTE[idx % PALETTE.length];
+        const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="26" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      const legend = entries.map((e, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; margin-bottom:4px;">
+          <span style="display:flex; align-items:center; gap:6px;"><span style="width:9px; height:9px; border-radius:2px; background:${PALETTE[idx % PALETTE.length]}; display:inline-block;"></span>${escapeHtml(e[0])}</span>
+          <span class="tabular-nums" style="font-weight:600;">${fmtUGX(e[1])}</span>
+        </div>
+      `).join('');
+
+      wrap.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
+          <svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink:0;">
+            ${slices}
+            <text x="80" y="84" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">${entries.length} cats</text>
+          </svg>
+          <div style="flex:1; min-width:160px;">${legend}</div>
+        </div>
+      `;
+    }
+
+    function renderSvgSpaceChart() {
+      const wrap = document.getElementById('svg-spaces-wrap');
+      const spaces = ['Personal', 'Household', 'Business', 'Side Hustle'];
+      const data = spaces.map(sp => ({
+        sp,
+        inc: state.transactions.filter(t => t.space === sp && t.type === 'income').reduce((a, b) => a + b.amount, 0),
+        exp: state.transactions.filter(t => t.space === sp && t.type === 'expense').reduce((a, b) => a + b.amount, 0)
+      }));
+      const maxVal = Math.max(1, ...data.flatMap(d => [d.inc, d.exp]));
+      const h = 150, w = 400;
+      const bars = data.map((d, i) => {
+        const gx = 35 + i * 90;
+        const incH = Math.round((d.inc / maxVal) * 110);
+        const expH = Math.round((d.exp / maxVal) * 110);
+        return `
+          <rect x="${gx}" y="${125 - incH}" width="22" height="${incH}" rx="3" fill="#059669" />
+          <rect x="${gx + 26}" y="${125 - expH}" width="22" height="${expH}" rx="3" fill="#e11d48" />
+          <text x="${gx + 24}" y="143" text-anchor="middle" fill="currentColor" font-size="10">${escapeHtml(d.sp)}</text>
+        `;
+      }).join('');
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:190px; display:block;">
+          <line x1="20" y1="125" x2="385" y2="125" stroke="currentColor" stroke-opacity="0.2" />
+          ${bars}
+        </svg>
+        <div style="display:flex; gap:14px; font-size:11px; justify-content:center; color:var(--muted);">
+          <span><span style="display:inline-block; width:9px; height:9px; background:#059669; border-radius:2px; margin-right:4px;"></span>Income</span>
+          <span><span style="display:inline-block; width:9px; height:9px; background:#e11d48; border-radius:2px; margin-right:4px;"></span>Expenses</span>
+        </div>
+      `;
+    }
+
+    function renderTransactions() {
+      const q = document.getElementById('tx-search').value.trim().toLowerCase();
+      let txs = getFilteredTransactions();
+      if (q) txs = txs.filter(t => t.category.toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q) || t.channel.toLowerCase().includes(q));
+      const tbody = document.getElementById('tx-table-body');
+      if (!txs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">No matching transactions.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = txs.slice().sort((a, b) => b.date.localeCompare(a.date)).map(t => `
+        <tr>
+          <td>${escapeHtml(t.date)}</td>
+          <td><span class="pill">${escapeHtml(t.space)}</span></td>
+          <td>${escapeHtml(t.category)}</td>
+          <td class="text-muted">${escapeHtml(t.channel)}</td>
+          <td class="text-muted">${escapeHtml(t.note || '—')}</td>
+          <td class="tabular-nums ${t.type === 'income' ? 'text-emerald' : 'text-rose'}" style="text-align:right; font-weight:700;">${t.type === 'income' ? '+' : '-'}${fmtUGX(t.amount)}</td>
+          <td style="text-align:right;"><button data-del-tx="${escapeHtml(t.id)}" class="del-tx-btn btn btn-danger" style="padding:3px 8px; font-size:11px;">Delete</button></td>
+        </tr>
+      `).join('');
+      tbody.querySelectorAll('.del-tx-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pendingDeleteTxId = btn.dataset.delTx;
+          const tx = state.transactions.find(t => t.id === pendingDeleteTxId);
+          document.getElementById('delete-tx-msg').textContent = tx
+            ? `Are you sure you want to delete this ${tx.type} (${fmtUGX(tx.amount)} - ${tx.category})?`
+            : 'Are you sure you want to delete this transaction?';
+          document.getElementById('delete-tx-modal').classList.remove('hidden');
+        });
+      });
+    }
+
+    function renderSimulator() {
+      const inc = Number(document.getElementById('sim-income').value) || 0;
+      const nPct = Number(document.getElementById('rng-needs').value);
+      const wPct = Number(document.getElementById('rng-wants').value);
+      const sPct = Number(document.getElementById('rng-savings').value);
+      document.getElementById('lbl-needs').textContent = nPct + '%';
+      document.getElementById('lbl-wants').textContent = wPct + '%';
+      document.getElementById('lbl-savings').textContent = sPct + '%';
+      const totalPct = nPct + wPct + sPct;
+      const badge = document.getElementById('custom-total-badge');
+      badge.textContent = `Total: ${totalPct}%`;
+      badge.className = totalPct === 100 ? 'text-emerald' : 'text-rose';
+
+      const strategies = [
+        { name: '50 / 30 / 20 Rule', needs: 50, wants: 30, savings: 20, best: 'Balanced steady earners', limit: 'Harder when rent/food exceed 50%.' },
+        { name: '60 / 20 / 20 Rule', needs: 60, wants: 20, savings: 20, best: 'Urban living with higher rent/transport', limit: 'Less room for lifestyle wants.' },
+        { name: '70 / 20 / 10 Rule', needs: 70, wants: 10, savings: 20, best: 'Tight budgets or extended family support', limit: 'Strict limit on personal wants.' },
+        { name: 'Pay Yourself First', needs: 60, wants: 10, savings: 30, best: 'Aggressive Kibiina/SACCO & goal savers', limit: 'Requires strict spending discipline.' },
+        { name: 'Zero-Based Budget', needs: 65, wants: 15, savings: 20, best: 'Irregular or weekly business income', limit: 'Needs regular weekly check-ins.' },
+        { name: 'Your Custom Split', needs: nPct, wants: wPct, savings: sPct, best: 'Tailored to your exact reality', limit: totalPct === 100 ? 'Balanced to 100%.' : 'Adjust sliders to total 100%.' }
+      ];
+
+      document.getElementById('strategy-cards').innerHTML = strategies.map(st => `
+        <div class="card" style="background:var(--card-muted); font-size:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13px;">${escapeHtml(st.name)}</strong>
+            <span class="pill text-indigo">${st.savings}% Saved</span>
+          </div>
+          <div class="tabular-nums" style="line-height:1.7;">
+            <div style="display:flex; justify-content:space-between;"><span class="text-muted">Needs (${st.needs}%)</span><strong>${fmtUGX(inc * st.needs / 100)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span class="text-muted">Wants (${st.wants}%)</span><strong>${fmtUGX(inc * st.wants / 100)}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span class="text-muted">Savings (${st.savings}%)</span><strong class="text-emerald">${fmtUGX(inc * st.savings / 100)}</strong></div>
+          </div>
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:11px; color:var(--muted);">
+            <div><strong>Best for:</strong> ${escapeHtml(st.best)}</div>
+            <div><strong>Watch out:</strong> ${escapeHtml(st.limit)}</div>
+            <div class="text-indigo" style="margin-top:4px; font-weight:600;">6 mo: ${fmtUGX(inc * st.savings / 100 * 6)} • 12 mo: ${fmtUGX(inc * st.savings / 100 * 12)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // SVG 12-month line projection
+      const wrap = document.getElementById('svg-projection-wrap');
+      const maxY = Math.max(1, inc * Math.max(0.30, sPct / 100) * 12);
+      const pts = (rate) => Array.from({ length: 12 }, (_, i) => {
+        const x = 40 + (i / 11) * 520;
+        const y = 160 - ((inc * rate * (i + 1)) / maxY) * 135;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const labels = Array.from({ length: 12 }, (_, i) => `<text x="${(40 + (i / 11) * 520).toFixed(1)}" y="178" text-anchor="middle" fill="currentColor" font-size="10">M${i + 1}</text>`).join('');
+      wrap.innerHTML = `
+        <svg viewBox="0 0 600 190" style="width:100%; height:210px; display:block;">
+          <line x1="40" y1="160" x2="560" y2="160" stroke="currentColor" stroke-opacity="0.2" />
+          <polyline fill="none" stroke="#059669" stroke-width="2.5" points="${pts(0.20)}" />
+          <polyline fill="none" stroke="#4f46e5" stroke-width="2.5" points="${pts(0.30)}" />
+          <polyline fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5,4" points="${pts(sPct / 100)}" />
+          ${labels}
+        </svg>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:11px; justify-content:center; color:var(--muted);">
+          <span><span style="display:inline-block; width:12px; height:3px; background:#059669; margin-right:4px; vertical-align:middle;"></span>20% Saved (${fmtUGX(inc * 0.2 * 12)}/yr)</span>
+          <span><span style="display:inline-block; width:12px; height:3px; background:#4f46e5; margin-right:4px; vertical-align:middle;"></span>30% Saved (${fmtUGX(inc * 0.3 * 12)}/yr)</span>
+          <span><span style="display:inline-block; width:12px; height:3px; background:#d97706; margin-right:4px; vertical-align:middle;"></span>Custom ${sPct}% (${fmtUGX(inc * (sPct / 100) * 12)}/yr)</span>
+        </div>
+      `;
+    }
+
+    function renderGoals() {
+      const grid = document.getElementById('goals-grid');
+      if (!state.goals.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:12px;">No savings, Kibiina, or SACCO goals yet. Add one above.</div>';
+        return;
+      }
+      grid.innerHTML = state.goals.map(g => {
+        const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+        const rem = Math.max(0, g.target - g.saved);
+        const monthsLeft = g.monthly > 0 ? Math.ceil(rem / g.monthly) : null;
+        return `
+          <div class="card space-y" style="font-size:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div><strong style="font-size:13px;">${escapeHtml(g.name)}</strong><div class="text-indigo" style="font-size:11px;">${escapeHtml(g.type)}</div></div>
+              <div style="display:flex; gap:6px;">
+                <button data-edit-goal="${escapeHtml(g.id)}" class="edit-goal-btn btn" style="padding:3px 8px; font-size:11px;">Edit</button>
+                <button data-del-goal="${escapeHtml(g.id)}" class="del-goal-btn btn btn-danger" style="padding:3px 8px; font-size:11px;">Remove</button>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="tabular-nums" style="display:flex; justify-content:space-between;"><span>${fmtUGX(g.saved)} saved</span><strong>${pct}% of ${fmtUGX(g.target)}</strong></div>
+            <div class="text-muted" style="font-size:11px;">${rem === 0 ? 'Goal reached!' : (monthsLeft ? `Est. ${monthsLeft} month(s) left at ${fmtUGX(g.monthly)}/mo` : 'Set monthly contribution for timeline')}</div>
+            <div style="display:flex; gap:6px;">
+              <input type="number" min="1" placeholder="+ Deposit UGX" class="dep-input input" />
+              <button data-add-goal="${escapeHtml(g.id)}" class="add-dep-btn btn btn-primary">Add</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('.edit-goal-btn').forEach(b => b.addEventListener('click', () => {
+        const g = state.goals.find(x => x.id === b.dataset.editGoal);
+        if (!g) return;
+        document.getElementById('edit-goal-id').value = g.id;
+        document.getElementById('edit-goal-name').value = g.name;
+        document.getElementById('edit-goal-type').value = g.type;
+        document.getElementById('edit-goal-target').value = g.target;
+        document.getElementById('edit-goal-saved').value = g.saved;
+        document.getElementById('edit-goal-monthly').value = g.monthly || 0;
+        document.getElementById('edit-goal-modal').classList.remove('hidden');
+      }));
+      grid.querySelectorAll('.del-goal-btn').forEach(b => b.addEventListener('click', () => {
+        state.goals = state.goals.filter(g => g.id !== b.dataset.delGoal); saveState(); renderAll();
+      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+      }));
+      grid.querySelectorAll('.add-dep-btn').forEach(b => b.addEventListener('click', () => {
+        const amt = Number(b.parentElement.querySelector('.dep-input').value);
+        if (amt > 0) {
+          const g = state.goals.find(x => x.id === b.dataset.addGoal);
+          if (g) g.saved += amt;
+          saveState(); renderAll(); showToast(`Added ${fmtUGX(amt)} to ${g.name}`, 'success');
+        }
+      }));
+    }
+
+    function renderDebts() {
+      const grid = document.getElementById('debts-grid');
+      if (!state.debts.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:12px;">No debts or loans recorded.</div>';
+        return;
+      }
+      grid.innerHTML = state.debts.map(d => `
+        <div class="card space-y" style="font-size:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <span class="pill ${d.direction === 'owe' ? 'text-rose' : 'text-emerald'}">${d.direction === 'owe' ? 'I Owe' : 'Owed to Me'}</span>
+              <div style="font-weight:700; font-size:14px; margin-top:4px;">${escapeHtml(d.party)}</div>
+            </div>
+            <button data-del-debt="${escapeHtml(d.id)}" class="del-debt-btn btn btn-danger" style="padding:3px 8px; font-size:11px;">Remove</button>
+          </div>
+          <div class="tabular-nums" style="font-size:17px; font-weight:700;">${fmtUGX(d.balance)}</div>
+          <div class="text-muted" style="font-size:11px;">Interest: ${d.rate || 0}% • Instalment: ${fmtUGX(d.instalment || 0)}/mo ${d.due ? '• Due: ' + escapeHtml(d.due) : ''}</div>
+          <div style="display:flex; gap:6px;">
+            <input type="number" min="1" placeholder="Payment UGX" class="pay-input input" />
+            <button data-pay-debt="${escapeHtml(d.id)}" class="pay-debt-btn btn btn-amber">Record Payment</button>
+          </div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.del-debt-btn').forEach(b => b.addEventListener('click', () => {
+        state.debts = state.debts.filter(d => d.id !== b.dataset.delDebt); saveState(); renderAll();
+      }));
+      grid.querySelectorAll('.pay-debt-btn').forEach(b => b.addEventListener('click', () => {
+        const amt = Number(b.parentElement.querySelector('.pay-input').value);
+        if (amt > 0) {
+          const d = state.debts.find(x => x.id === b.dataset.payDebt);
+          if (d) d.balance = Math.max(0, d.balance - amt);
+          saveState(); renderAll(); showToast(`Recorded payment of ${fmtUGX(amt)}`, 'success');
+        }
+      }));
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('theme-toggle').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); });
+    document.getElementById('space-filter').addEventListener('change', renderAll);
+    document.getElementById('open-quick-add').addEventListener('click', () => switchTab('transactions'));
+    document.getElementById('welcome-add-btn').addEventListener('click', () => switchTab('transactions'));
+    document.getElementById('tx-type').addEventListener('change', populateCategorySelect);
+    document.getElementById('tx-search').addEventListener('input', renderTransactions);
+
+    document.getElementById('tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const custom = document.getElementById('tx-custom-cat').value.trim();
+      state.transactions.push({
+        id: 'tx_' + Date.now(),
+        type: document.getElementById('tx-type').value,
+        space: document.getElementById('tx-space').value,
+        amount: Number(document.getElementById('tx-amount').value),
+        channel: document.getElementById('tx-channel').value,
+        category: custom || document.getElementById('tx-category').value,
+        date: document.getElementById('tx-date').value,
+        note: document.getElementById('tx-note').value.trim()
+      });
+      saveState(); e.target.reset(); document.getElementById('tx-date').valueAsDate = new Date();
+      populateCategorySelect(); renderAll(); showToast('Transaction saved offline.', 'success');
+    });
+
+    document.getElementById('goal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.goals.push({
+        id: 'g_' + Date.now(), name: document.getElementById('goal-name').value.trim(),
+        type: document.getElementById('goal-type').value, target: Number(document.getElementById('goal-target').value),
+        saved: Number(document.getElementById('goal-saved').value) || 0, monthly: Number(document.getElementById('goal-monthly').value) || 0
+      });
+      saveState(); e.target.reset(); renderAll(); showToast('Savings goal added.', 'success');
+    });
+
+    document.getElementById('debt-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.debts.push({
+        id: 'd_' + Date.now(), direction: document.getElementById('debt-direction').value,
+        party: document.getElementById('debt-party').value.trim(), balance: Number(document.getElementById('debt-balance').value),
+        rate: Number(document.getElementById('debt-rate').value) || 0, instalment: Number(document.getElementById('debt-instalment').value) || 0,
+        due: document.getElementById('debt-due').value
+      });
+      saveState(); e.target.reset(); renderAll(); showToast('Debt record saved.', 'success');
+    });
+
+    ['sim-income', 'rng-needs', 'rng-wants', 'rng-savings'].forEach(id => document.getElementById(id).addEventListener('input', renderSimulator));
+    document.getElementById('use-actual-income-btn').addEventListener('click', () => {
+      document.getElementById('sim-income').value = getFilteredTransactions().filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      renderSimulator();
+    });
+
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      state.transactions = [
+        { id: 's1', type: 'income', space: 'Personal', amount: 1200000, channel: 'Bank Account', category: 'Salary & Allowances', date: today, note: 'Monthly salary' },
+        { id: 's2', type: 'income', space: 'Side Hustle', amount: 350000, channel: 'Mobile Money (MTN/Airtel)', category: 'Side Hustle / Irregular', date: today, note: 'Weekend supply delivery' },
+        { id: 's3', type: 'expense', space: 'Household', amount: 350000, channel: 'Mobile Money (MTN/Airtel)', category: 'Rent & Utilities', date: today, note: 'House rent & Yaka' },
+        { id: 's4', type: 'expense', space: 'Personal', amount: 180000, channel: 'Cash', category: 'Food & Groceries', date: today, note: 'Market & groceries' },
+        { id: 's5', type: 'expense', space: 'Personal', amount: 90000, channel: 'Mobile Money (MTN/Airtel)', category: 'Transport & Boda', date: today, note: 'Daily transport' },
+        { id: 's6', type: 'expense', space: 'Personal', amount: 150000, channel: 'SACCO / Kibiina', category: 'Kibiina / SACCO Contribution', date: today, note: 'Monthly Kibiina' }
+      ];
+      state.goals = [
+        { id: 'sg1', name: 'Emergency Cushion', type: 'Emergency Fund', target: 1500000, saved: 450000, monthly: 150000 },
+        { id: 'sg2', name: 'Kibiina Annual Share', type: 'Kibiina', target: 1200000, saved: 600000, monthly: 100000 }
+      ];
+      state.debts = [{ id: 'sd1', direction: 'owe', party: 'SACCO Development Loan', balance: 400000, rate: 12, instalment: 80000, due: today }];
+      saveState(); renderAll(); showToast('Sample Ugandan data loaded!', 'success');
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const rows = [['Date', 'Space', 'Type', 'Category', 'Channel', 'Amount_UGX', 'Note']];
+      state.transactions.forEach(t => rows.push([t.date, t.space, t.type, t.category, t.channel, t.amount, t.note]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'akibacoach_transactions.csv'; a.click();
+    });
+
+    document.getElementById('backup-download-btn').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'akibacoach_backup.json'; a.click();
+      showToast('Backup downloaded.', 'success');
+    });
+
+    document.getElementById('backup-restore-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state.transactions = parsed.transactions || []; state.goals = parsed.goals || []; state.debts = parsed.debts || [];
+        saveState(); renderAll(); showToast('Backup restored!', 'success');
+      } catch (err) { showToast('Invalid backup file.', 'error'); }
+      e.target.value = '';
+    });
+
+    document.getElementById('clear-all-btn').addEventListener('click', () => document.getElementById('clear-confirm-box').classList.remove('hidden'));
+    document.getElementById('confirm-clear-no').addEventListener('click', () => document.getElementById('clear-confirm-box').classList.add('hidden'));
+    document.getElementById('confirm-clear-yes').addEventListener('click', () => {
+      state.transactions = []; state.goals = []; state.debts = [];
+      saveState(); renderAll(); document.getElementById('clear-confirm-box').classList.add('hidden'); showToast('All local data cleared.', 'info');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState(); applyTheme(); populateCategorySelect();
+      document.getElementById('tx-date').valueAsDate = new Date();
+      renderAll();
+      
+    });
+
+    /* --- Glassmorphic Authentication (PIN, Pattern, WebAuthn Fingerprint) --- */
+    const AUTH_KEY = 'akibacoach_auth_v1';
+    let authConfig = { pinHash: null, patternHash: null, bioEnabled: false };
+    let lockMode = 'unlock'; // 'unlock' | 'setup-pin' | 'setup-pattern'
+    let pinBuffer = '';
+    let patternBuffer = [];
+    let isDrawingPattern = false;
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'h_' + (h >>> 0).toString(16);
+    }
+
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) authConfig = Object.assign({ pinHash: null, patternHash: null, bioEnabled: false }, JSON.parse(raw));
+      } catch (e) {}
+      updateSecurityStatus();
+    }
+
+    function saveAuth() {
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(authConfig)); } catch (e) {}
+      updateSecurityStatus();
+    }
+
+    function updateSecurityStatus() {
+      const el = document.getElementById('security-status-text');
+      if (!el) return;
+      const methods = [];
+      if (authConfig.pinHash) methods.push('4-Digit PIN');
+      if (authConfig.patternHash) methods.push('Swipe Pattern');
+      if (authConfig.bioEnabled) methods.push('Fingerprint / Device Lock');
+      el.textContent = methods.length
+        ? 'Active lock methods: ' + methods.join(', ')
+        : 'No app lock configured yet. Anyone with access to this browser can open AkibaCoach.';
+      el.className = 'insight ' + (methods.length ? 'good' : 'warn');
+    }
+
+    function showLockScreen(mode = 'unlock', preferredTab = null) {
+      lockMode = mode;
+      pinBuffer = '';
+      patternBuffer = [];
+      renderPinDots();
+      drawPatternLines([]);
+      const errEl = document.getElementById('lock-error');
+      errEl.classList.add('hidden');
+      const cancelBtn = document.getElementById('lock-cancel-btn');
+      if (mode === 'welcome') {
+        document.getElementById('lock-title').textContent = 'Welcome to AkibaCoach';
+        document.getElementById('lock-subtitle').textContent = 'Set a 4-digit PIN, Pattern, or Fingerprint to protect your finances';
+        cancelBtn.textContent = 'Skip for now & Open App';
+        cancelBtn.classList.remove('hidden');
+        switchLockTab('pin');
+      } else if (mode === 'setup-pin') {
+        document.getElementById('lock-title').textContent = 'Create 4-Digit PIN';
+        document.getElementById('lock-subtitle').textContent = 'Enter a 4-digit PIN to lock your financial data';
+        cancelBtn.textContent = 'Cancel Setup';
+        cancelBtn.classList.remove('hidden');
+        switchLockTab('pin');
+      } else if (mode === 'setup-pattern') {
+        document.getElementById('lock-title').textContent = 'Draw Your Pattern';
+        document.getElementById('lock-subtitle').textContent = 'Connect at least 4 dots to set your unlock pattern';
+        cancelBtn.textContent = 'Cancel Setup';
+        cancelBtn.classList.remove('hidden');
+        switchLockTab('pattern');
+      } else {
+        document.getElementById('lock-title').textContent = 'Unlock AkibaCoach';
+        document.getElementById('lock-subtitle').textContent = 'Verify with your PIN, Pattern, or Fingerprint';
+        cancelBtn.classList.add('hidden');
+        const defaultTab = preferredTab || (authConfig.pinHash ? 'pin' : authConfig.patternHash ? 'pattern' : 'bio');
+        switchLockTab(defaultTab);
+      }
+      document.getElementById('lock-screen').classList.remove('hidden');
+    }
+
+    function hideLockScreen() {
+      document.getElementById('lock-screen').classList.add('hidden');
+    }
+
+    function showLockError(msg) {
+      const errEl = document.getElementById('lock-error');
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    function switchLockTab(tab) {
+      ['pin', 'pattern', 'bio'].forEach(t => {
+        document.getElementById('lpanel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('ltab-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('lock-error').classList.add('hidden');
+    }
+
+    function renderPinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+    }
+
+    function handlePinDigit(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      renderPinDots();
+      if (pinBuffer.length === 4) {
+        const hashed = simpleHash(pinBuffer);
+        if (lockMode === 'setup-pin' || lockMode === 'welcome') {
+          authConfig.pinHash = hashed;
+          saveAuth();
+          hideLockScreen();
+          showToast('4-digit PIN lock enabled!', 'success');
+        } else {
+          if (!authConfig.pinHash) {
+            showLockError('No PIN set yet. Switch to Pattern/Fingerprint or set a PIN in Offline Backup.');
+            pinBuffer = ''; renderPinDots();
+          } else if (hashed === authConfig.pinHash) {
+            hideLockScreen();
+            showToast('Unlocked!', 'success');
+          } else {
+            showLockError('Incorrect PIN. Try again.');
+            pinBuffer = ''; renderPinDots();
+          }
+        }
+      }
+    }
+
+    function getDotCenter(idx) {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      return { x: 36.6 + col * 73.3, y: 36.6 + row * 73.3 };
+    }
+
+    function drawPatternLines(seq) {
+      document.querySelectorAll('#pattern-board .p-dot').forEach(el => {
+        el.classList.toggle('active', seq.includes(Number(el.dataset.idx)));
+      });
+      const svg = document.getElementById('pattern-svg');
+      if (seq.length < 2) { svg.innerHTML = ''; return; }
+      const pts = seq.map(idx => { const c = getDotCenter(idx); return `${c.x},${c.y}`; }).join(' ');
+      svg.innerHTML = `<polyline fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+    }
+
+    function finishPattern() {
+      if (!isDrawingPattern) return;
+      isDrawingPattern = false;
+      if (patternBuffer.length < 4) {
+        showLockError('Connect at least 4 dots.');
+        patternBuffer = []; drawPatternLines([]);
+        return;
+      }
+      const hashed = simpleHash(patternBuffer.join('-'));
+      if (lockMode === 'setup-pattern' || lockMode === 'welcome') {
+        authConfig.patternHash = hashed;
+        saveAuth();
+        hideLockScreen();
+        showToast('Swipe pattern lock enabled!', 'success');
+      } else {
+        if (!authConfig.patternHash) {
+          showLockError('No pattern set yet.');
+        } else if (hashed === authConfig.patternHash) {
+          hideLockScreen();
+          showToast('Unlocked!', 'success');
+        } else {
+          showLockError('Incorrect pattern. Try again.');
+        }
+      }
+      patternBuffer = [];
+      setTimeout(() => drawPatternLines([]), 250);
+    }
+
+    async function tryBiometric(enroll = false) {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        showLockError('Fingerprint / WebAuthn is only supported on HTTPS or the installed app.');
+        return;
+      }
+      try {
+        if (enroll) {
+          const challenge = new Uint8Array(16);
+          crypto.getRandomValues(challenge);
+          await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'AkibaCoach' },
+              user: { id: new Uint8Array([1,2,3,4]), name: 'owner@akibacoach', displayName: 'AkibaCoach Owner' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 30000
+            }
+          });
+          authConfig.bioEnabled = true;
+          saveAuth();
+          showToast('Phone fingerprint / device lock enabled!', 'success');
+        } else {
+          const challenge = new Uint8Array(16);
+          crypto.getRandomValues(challenge);
+          await navigator.credentials.get({
+            publicKey: { challenge, userVerification: 'required', timeout: 30000 }
+          });
+          hideLockScreen();
+          showToast('Unlocked with device biometrics!', 'success');
+        }
+      } catch (err) {
+        showLockError('Biometric verification unavailable here (requires HTTPS or installed APK). Use PIN or Pattern.');
+      }
+    }
+
+    document.getElementById('ltab-pin').addEventListener('click', () => switchLockTab('pin'));
+    document.getElementById('ltab-pattern').addEventListener('click', () => switchLockTab('pattern'));
+    document.getElementById('ltab-bio').addEventListener('click', () => switchLockTab('bio'));
+    document.querySelectorAll('#lpanel-pin [data-key]').forEach(btn => {
+      btn.addEventListener('click', () => handlePinDigit(btn.dataset.key));
+    });
+    document.getElementById('pin-clear').addEventListener('click', () => { pinBuffer = ''; renderPinDots(); });
+    document.getElementById('pin-back').addEventListener('click', () => { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); });
+    document.getElementById('lock-cancel-btn').addEventListener('click', hideLockScreen);
+    document.getElementById('bio-unlock-btn').addEventListener('click', () => tryBiometric(lockMode === 'welcome' && !authConfig.bioEnabled));
+
+    const pBoard = document.getElementById('pattern-board');
+    const hitDot = (clientX, clientY) => {
+      const el = document.elementFromPoint(clientX, clientY);
+      if (el && el.classList.contains('p-dot')) {
+        const idx = Number(el.dataset.idx);
+        if (!patternBuffer.includes(idx)) {
+          patternBuffer.push(idx);
+          drawPatternLines(patternBuffer);
+        }
+      }
+    };
+    pBoard.addEventListener('pointerdown', (e) => {
+      isDrawingPattern = true; patternBuffer = [];
+      hitDot(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (isDrawingPattern) hitDot(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', finishPattern);
+
+    document.getElementById('lock-app-btn').addEventListener('click', () => {
+      if (!authConfig.pinHash && !authConfig.patternHash && !authConfig.bioEnabled) {
+        showLockScreen('setup-pin');
+      } else {
+        showLockScreen('unlock');
+      }
+    });
+    document.getElementById('setup-pin-btn').addEventListener('click', () => showLockScreen('setup-pin'));
+    document.getElementById('setup-pattern-btn').addEventListener('click', () => showLockScreen('setup-pattern'));
+    document.getElementById('setup-bio-btn').addEventListener('click', () => tryBiometric(true));
+    document.getElementById('disable-lock-btn').addEventListener('click', () => {
+      authConfig = { pinHash: null, patternHash: null, bioEnabled: false };
+      saveAuth();
+      showToast('App lock removed.', 'info');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAuth();
+      if (authConfig.pinHash || authConfig.patternHash || authConfig.bioEnabled) {
+        showLockScreen('unlock');
+      } else {
+        showLockScreen('welcome');
+      }
+    });
+
+    let pendingDeleteTxId = null;
+    document.getElementById('cancel-del-tx-btn').addEventListener('click', () => {
+      pendingDeleteTxId = null;
+      document.getElementById('delete-tx-modal').classList.add('hidden');
+    });
+    document.getElementById('confirm-del-tx-btn').addEventListener('click', () => {
+      if (pendingDeleteTxId) {
+        state.transactions = state.transactions.filter(t => t.id !== pendingDeleteTxId);
+        pendingDeleteTxId = null;
+        saveState(); renderAll(); showToast('Transaction deleted.', 'info');
+      }
+      document.getElementById('delete-tx-modal').classList.add('hidden');
+    });
+
+    document.getElementById('cancel-edit-goal-btn').addEventListener('click', () => {
+      document.getElementById('edit-goal-modal').classList.add('hidden');
+    });
+    document.getElementById('edit-goal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-goal-id').value;
+      const g = state.goals.find(x => x.id === id);
+      if (g) {
+        g.name = document.getElementById('edit-goal-name').value.trim();
+        g.type = document.getElementById('edit-goal-type').value;
+        g.target = Number(document.getElementById('edit-goal-target').value);
+        g.saved = Number(document.getElementById('edit-goal-saved').value) || 0;
+        g.monthly = Number(document.getElementById('edit-goal-monthly').value) || 0;
+        saveState(); renderAll(); showToast('Goal updated!', 'success');
+      }
+      document.getElementById('edit-goal-modal').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
